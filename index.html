@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OSIS Center Pro | Smart Management</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Chart.js untuk Grafik -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- QR Code Generator -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- QR Code Scanner -->
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --dark-bg: #020617;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.08);
+    }
+
+    * { font-family: 'Outfit', sans-serif; box-sizing: border-box; }
+
+    body {
+      background-color: var(--dark-bg);
+      color: white;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.15) 0%, transparent 20%),
+        radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 20%);
+    }
+
+    /* Glassmorphism Components */
+    .glass {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+      border: 1px solid var(--glass-border);
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(16, 185, 129, 0.3);
+      box-shadow: 0 10px 40px -10px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+    /* Gradient Text */
+    .text-gradient {
+      background: linear-gradient(to right, #34d399, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Button Styles */
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+      transform: scale(1.02);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Input Styles */
+    .input-field {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: white;
+      transition: all 0.3s;
+    }
+    .input-field:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Print CSS for PDF Export */
+    @media print {
+      body { background: white; color: black; }
+      .no-print { display: none !important; }
+      .glass, .glass-card { 
+        background: white; 
+        border: 1px solid #ddd; 
+        box-shadow: none; 
+        color: black;
+      }
+      .text-gradient { -webkit-text-fill-color: black; }
+      canvas { max-width: 300px; margin: 0 auto; display: block;}
+      h1, h2, h3 { color: black !important; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #000; padding: 8px; color: black; }
+    }
+
+    /* Modal Animation */
+    .modal {
+      transition: opacity 0.25s ease;
+    }
+    body.modal-active {
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 right-5 z-50 transform translate-x-full transition-transform duration-300">
+    <div class="glass px-6 py-4 rounded-xl border-l-4 border-emerald-500 flex items-center gap-3 shadow-2xl">
+      <i class="fas fa-check-circle text-emerald-400 text-xl"></i>
+      <div>
+        <h4 class="font-bold text-sm">Notifikasi</h4>
+        <p id="toastMsg" class="text-xs text-gray-300">Action Successful</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH PAGE -->
+  <div id="authPage" class="flex-grow flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-8 w-full max-w-md relative overflow-hidden">
+      <!-- Decorative blob -->
+      <div class="absolute -top-10 -right-10 w-32 h-32 bg-emerald-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+      
+      <div class="text-center mb-8 relative z-10">
+        <div class="w-16 h-16 bg-gradient-to-br from-emerald-400 to-blue-500 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-lg shadow-emerald-500/20">
+          <i class="fas fa-graduation-cap text-3xl text-white"></i>
+        </div>
+        <h1 class="text-3xl font-bold">OSIS Center <span class="text-emerald-400">Pro</span></h1>
+        <p class="text-gray-400 mt-2 text-sm">Sistem Informasi Manajemen Terpadu</p>
+      </div>
+
+      <div class="space-y-4 relative z-10">
+        <div id="loginForm">
+          <div class="mb-4">
+            <label class="block text-xs uppercase text-gray-400 font-bold mb-2">Email</label>
+            <div class="relative">
+              <i class="fas fa-envelope absolute left-4 top-4 text-gray-500"></i>
+              <input id="loginEmail" type="email" placeholder="contoh: admin@osis.sch.id"
+                class="w-full pl-10 pr-4 py-3 rounded-xl input-field">
+            </div>
+          </div>
+          <div class="mb-6">
+            <label class="block text-xs uppercase text-gray-400 font-bold mb-2">Password</label>
+            <div class="relative">
+              <i class="fas fa-lock absolute left-4 top-4 text-gray-500"></i>
+              <input id="loginPassword" type="password" placeholder="••••••••"
+                class="w-full pl-10 pr-4 py-3 rounded-xl input-field">
+            </div>
+          </div>
+          <button onclick="handleLogin()" class="btn-primary w-full py-3 rounded-xl font-bold text-white shadow-lg shadow-emerald-500/30">
+            Masuk Dashboard
+          </button>
+        </div>
+
+        <div class="border-t border-gray-700 my-6"></div>
+        
+        <button onclick="toggleAuthMode()" id="switchAuthBtn" class="w-full text-sm text-gray-400 hover:text-white transition">
+          Belum punya akun? <span class="text-emerald-400 font-semibold">Daftar Anggota Baru</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP (Hidden by default) -->
+  <div id="mainApp" class="hidden flex flex-col min-h-screen">
+    
+    <!-- Navbar -->
+    <nav class="glass sticky top-0 z-40 border-b border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-emerald-500 rounded-lg flex items-center justify-center">
+              <i class="fas fa-cube text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-xl font-bold tracking-tight">OSIS Center</h1>
+              <p class="text-xs text-gray-400" id="userRoleDisplay">Administrator</p>
+            </div>
+          </div>
+          
+          <div class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-300">
+            <a href="#dashboard" class="hover:text-emerald-400 transition">Dashboard</a>
+            <a href="#attendance" class="hover:text-emerald-400 transition">Absensi</a>
+            <a href="#events" class="hover:text-emerald-400 transition">Event</a>
+            <a href="#members" class="hover:text-emerald-400 transition">Data</a>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="text-right hidden sm:block">
+              <p class="text-sm font-semibold text-white" id="userNameDisplay">Admin</p>
+              <p class="text-xs text-gray-400" id="userEmailDisplay">admin@osis.sch.id</p>
+            </div>
+            <button onclick="handleLogout()" class="w-10 h-10 rounded-full bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition flex items-center justify-center">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Content Container -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-12">
+
+      <!-- Dashboard Section -->
+      <section id="dashboard">
+        <div class="flex justify-between items-end mb-6">
+          <div>
+            <h2 class="text-3xl font-bold">Dashboard Overview</h2>
+            <p class="text-gray-400">Statistik realtime kegiatan OSIS hari ini.</p>
+          </div>
+          <button onclick="printReport()" class="btn-secondary px-4 py-2 rounded-lg text-sm flex items-center gap-2 no-print">
+            <i class="fas fa-print"></i> Export PDF
+          </button>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div class="glass-card p-6 rounded-2xl relative overflow-hidden group">
+            <div class="absolute right-0 top-0 p-4 opacity-10 group-hover:scale-110 transition">
+              <i class="fas fa-users text-6xl text-emerald-500"></i>
+            </div>
+            <h3 class="text-gray-400 text-sm font-medium">Total Member</h3>
+            <p class="text-3xl font-bold mt-2" id="statTotalMembers">0</p>
+            <div class="mt-2 text-xs text-emerald-400 flex items-center gap-1">
+              <i class="fas fa-arrow-up"></i> Aktif berorganisasi
+            </div>
+          </div>
+
+          <div class="glass-card p-6 rounded-2xl relative overflow-hidden group">
+            <div class="absolute right-0 top-0 p-4 opacity-10 group-hover:scale-110 transition">
+              <i class="fas fa-calendar-check text-6xl text-blue-500"></i>
+            </div>
+            <h3 class="text-gray-400 text-sm font-medium">Absensi Hari Ini</h3>
+            <p class="text-3xl font-bold mt-2" id="statAttendance">0</p>
+            <div class="mt-2 text-xs text-blue-400 flex items-center gap-1">
+              <i class="fas fa-clock"></i> Realtime update
+            </div>
+          </div>
+
+          <div class="glass-card p-6 rounded-2xl relative overflow-hidden group">
+            <div class="absolute right-0 top-0 p-4 opacity-10 group-hover:scale-110 transition">
+              <i class="fas fa-bullhorn text-6xl text-purple-500"></i>
+            </div>
+            <h3 class="text-gray-400 text-sm font-medium">Event Berlangsung</h3>
+            <p class="text-3xl font-bold mt-2" id="statEvents">0</p>
+            <div class="mt-2 text-xs text-purple-400 flex items-center gap-1">
+              <i class="fas fa-fire"></i> Kegiatan aktif
+            </div>
+          </div>
+
+          <div class="glass-card p-6 rounded-2xl relative overflow-hidden group">
+            <div class="absolute right-0 top-0 p-4 opacity-10 group-hover:scale-110 transition">
+              <i class="fas fa-trophy text-6xl text-yellow-500"></i>
+            </div>
+            <h3 class="text-gray-400 text-sm font-medium">Kinerja Divisi</h3>
+            <p class="text-3xl font-bold mt-2">92%</p>
+            <div class="mt-2 text-xs text-yellow-400 flex items-center gap-1">
+              <i class="fas fa-chart-line"></i> Minggu ini
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="glass-card rounded-2xl p-6">
+          <h3 class="text-xl font-bold mb-6">Grafik Kehadiran Mingguan</h3>
+          <div class="relative h-64 w-full">
+            <canvas id="attendanceChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Attendance Section -->
+      <section id="attendance" class="grid lg:grid-cols-2 gap-8">
+        <!-- Input Form -->
+        <div class="glass-card rounded-2xl p-8">
+          <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+            <i class="fas fa-user-check text-emerald-400"></i> Input Absensi
+          </h3>
+          
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs text-gray-400">Jenis Kegiatan</label>
+                <select id="absenType" class="w-full mt-1 p-3 rounded-xl input-field">
+                  <option>Rapat Rutin</option>
+                  <option>Rapat Pleno</option>
+                  <option>Piket Harian</option>
+                  <option>Event Sekolah</option>
+                  <option>Gotong Royong</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-gray-400">Metode</label>
+                <select id="absenMethod" class="w-full mt-1 p-3 rounded-xl input-field">
+                  <option value="manual">Input Manual</option>
+                  <option value="scan">Scan QR Code</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Manual Input -->
+            <div id="manualInputFields">
+              <div class="mb-4">
+                <label class="text-xs text-gray-400">Nama Lengkap</label>
+                <input id="absenName" type="text" placeholder="Nama anggota..." class="w-full mt-1 p-3 rounded-xl input-field">
+              </div>
+              <div class="mb-4">
+                <label class="text-xs text-gray-400">Kelas</label>
+                <input id="absenClass" type="text" placeholder="Contoh: XI-RPL" class="w-full mt-1 p-3 rounded-xl input-field">
+              </div>
+            </div>
+
+            <!-- Scanner Area (Hidden by default) -->
+            <div id="scannerArea" class="hidden mb-4">
+              <div id="reader" class="w-full bg-black rounded-xl overflow-hidden border border-gray-700"></div>
+              <p class="text-xs text-center mt-2 text-gray-400">Arahkan kamera ke QR Code member</p>
+            </div>
+
+            <button onclick="submitAttendance()" class="btn-primary w-full py-3 rounded-xl font-bold shadow-lg mt-2">
+              <i class="fas fa-paper-plane mr-2"></i> Kirim Absensi
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Activity Log -->
+        <div class="glass-card rounded-2xl p-8 flex flex-col">
+          <h3 class="text-2xl font-bold mb-6">Riwayat Kehadiran Terkini</h3>
+          <div class="flex-grow overflow-auto max-h-[400px] space-y-3" id="recentAttendanceList">
+            <!-- Items injected by JS -->
+            <div class="text-center text-gray-500 py-10">Belum ada data absensi hari ini</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Event Management -->
+      <section id="events">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold">Manajemen Event OSIS</h2>
+          <button onclick="openModal('addEventModal')" class="btn-primary px-5 py-2 rounded-xl font-semibold text-sm shadow-lg admin-only">
+            <i class="fas fa-plus mr-2"></i> Buat Event Baru
+          </button>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="eventsList">
+          <!-- Event cards injected by JS -->
+        </div>
+      </section>
+
+      <!-- Member Database -->
+      <section id="members">
+        <div class="glass-card rounded-2xl p-8 overflow-x-auto">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold">Database Anggota</h2>
+            <div class="flex gap-2">
+               <button onclick="filterMembers('active')" class="px-3 py-1 rounded bg-emerald-500/20 text-emerald-400 text-xs hover:bg-emerald-500 hover:text-white transition">Aktif</button>
+               <button onclick="filterMembers('all')" class="px-3 py-1 rounded bg-gray-500/20 text-gray-400 text-xs hover:bg-gray-500 hover:text-white transition">Semua</button>
+            </div>
+          </div>
+
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="text-gray-400 text-sm border-b border-gray-700">
+                <th class="p-4">Nama</th>
+                <th class="p-4">Kelas</th>
+                <th class="p-4">Jabatan/Divisi</th>
+                <th class="p-4">Status</th>
+                <th class="p-4 text-right admin-only">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody">
+              <!-- Rows injected by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 mt-12 py-8 text-center text-gray-500 text-sm">
+      <p>&copy; 2023 OSIS SMAN 27 Digital System. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <!-- MODALS -->
+  
+  <!-- Add Event Modal -->
+  <div id="addEventModal" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+    <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-80"></div>
+    <div class="modal-container glass w-11/12 md:max-w-md mx-auto rounded-2xl shadow-2xl z-50 overflow-y-auto">
+      <div class="modal-content py-4 text-left px-6">
+        <div class="flex justify-between items-center pb-3">
+          <p class="text-2xl font-bold text-emerald-400">Tambah Event</p>
+          <div class="modal-close cursor-pointer z-50" onclick="closeModal('addEventModal')">
+            <i class="fas fa-times text-gray-400 hover:text-white"></i>
+          </div>
+        </div>
+        <div class="space-y-4 mt-4">
+          <input id="evtName" type="text" placeholder="Nama Event" class="w-full p-3 rounded-xl input-field">
+          <input id="evtDate" type="date" class="w-full p-3 rounded-xl input-field">
+          <input id="evtLoc" type="text" placeholder="Lokasi" class="w-full p-3 rounded-xl input-field">
+          <textarea id="evtDesc" placeholder="Deskripsi singkat..." class="w-full p-3 rounded-xl input-field h-24"></textarea>
+          <button onclick="saveEvent()" class="btn-primary w-full py-3 rounded-xl font-bold">Simpan Event</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div id="qrModal" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+    <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-80"></div>
+    <div class="modal-container bg-white w-11/12 md:max-w-sm mx-auto rounded-2xl shadow-2xl z-50 overflow-y-auto text-center text-black p-6">
+      <h3 class="text-xl font-bold mb-4">Kartu Anggota Digital</h3>
+      <div id="qrCodeDisplay" class="flex justify-center mb-4"></div>
+      <p id="qrNameDisplay" class="font-bold text-lg mb-1"></p>
+      <p id="qrRoleDisplay" class="text-sm text-gray-600 mb-6"></p>
+      <button onclick="closeModal('qrModal')" class="bg-gray-800 text-white px-6 py-2 rounded-xl text-sm">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. CONFIGURATION & STATE ---
+    
+    // Admin Credentials
+    const ADMIN_CRED = {
+      email: 'admin@osis.sch.id',
+      password: 'administrator',
+      role: 'Administrator',
+      name: 'Ketua OSIS'
+    };
+
+    // State Management (Local Storage Simulation)
+    let appData = {
+      members: [],
+      attendance: [],
+      events: [],
+      logs: [] // For activity feed
+    };
+
+    let currentUser = null;
+    let html5QrcodeScanner = null;
+    let chartInstance = null;
+
+    // --- 2. INITIALIZATION ---
+
+    window.onload = function() {
+      loadData();
+      renderDashboard();
+
+      // Check session
+      const sessionUser = localStorage.getItem('osis_user');
+      if (sessionUser) {
+        currentUser = JSON.parse(sessionUser);
+        showMainApp();
+      }
+
+      // Initialize Chart
+      initChart();
+
+      // Listener for Absensi Method Toggle
+      document.getElementById('absenMethod').addEventListener('change', function(e) {
+        if(e.target.value === 'scan') {
+          document.getElementById('manualInputFields').classList.add('hidden');
+          document.getElementById('scannerArea').classList.remove('hidden');
+          startScanner();
+        } else {
+          document.getElementById('manualInputFields').classList.remove('hidden');
+          document.getElementById('scannerArea').classList.add('hidden');
+          stopScanner();
+        }
+      });
+    };
+
+    // --- 3. DATA HANDLING (CRUD) ---
+
+    function loadData() {
+      const savedData = localStorage.getItem('osis_db');
+      if (savedData) {
+        appData = JSON.parse(savedData);
+      } else {
+        // Seed initial data if empty
+        saveData();
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem('osis_db', JSON.stringify(appData));
+      updateStats();
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toastMsg');
+      msg.innerText = message;
+      
+      // Simple color change based on type
+      if(type === 'error') toast.querySelector('div').classList.replace('border-emerald-500', 'border-red-500');
+      else toast.querySelector('div').classList.replace('border-red-500', 'border-emerald-500');
+
+      toast.classList.remove('translate-x-full');
+      setTimeout(() => {
+        toast.classList.add('translate-x-full');
+        }, 3000);
+    }
+
+    // --- 4. AUTHENTICATION SYSTEM ---
+
+    function handleLogin() {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+
+      // Admin Check
+      if (email === ADMIN_CRED.email && password === ADMIN_CRED.password) {
+        currentUser = { ...ADMIN_CRED, isAdmin: true };
+        localStorage.setItem('osis_user', JSON.stringify(currentUser));
+        showMainApp();
+        showToast('Login Admin Berhasil!');
+        return;
+      }
+
+      // Member Check
+      const member = appData.members.find(m => m.email === email && m.password === password);
+      if (member) {
+        if (member.status === 'blocked') {
+          showToast('Akun Anda telah diblokir oleh Admin.', 'error');
+          return;
+        }
+        currentUser = { ...member, isAdmin: false };
+        localStorage.setItem('osis_user', JSON.stringify(currentUser));
+        showMainApp();
+        showToast('Selamat datang, ' + member.nama);
+        return;
+      }
+
+      showToast('Email atau password salah!', 'error');
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('osis_user');
+      location.reload();
+    }
+
+    let isRegisterMode = false;
+    function toggleAuthMode() {
+      isRegisterMode = !isRegisterMode;
+      const loginForm = document.getElementById('loginForm');
+      const switchBtn = document.getElementById('switchAuthBtn');
+
+      if (isRegisterMode) {
+        // Simple inline replacement for demo purposes (normally a separate form)
+        loginForm.innerHTML = `
+        <div class="mb-4"><label class="text-xs uppercase text-gray-400 font-bold mb-2">Nama Lengkap</label><input id="regName" type="text" class="w-full p-3 rounded-xl input-field"></div>
+          <div class="mb-4"><label class="text-xs uppercase text-gray-400 font-bold mb-2">Kelas</label><input id="regClass" type="text" class="w-full p-3 rounded-xl input-field"></div>
+          <div class="mb-4"><label class="text-xs uppercase text-gray-400 font-bold mb-2">Divisi/Jabatan</label>
+            <select id="regRole" class="w-full p-3 rounded-xl input-field">
+              <option>Sekbid 1 (Keimanan)</option>
+              <option>Sekbid 2 (Budi Pekerti)</option>
+              <option>Sekbid 3 (Wawasan Kebangsaan)</option>
+              <option>Sekbid 4 (Prestasi Akademik)</option>
+              <option>Sekbid 5 (Demokrasi)</option>
+              <option>Sekbid 6 (Kreativitas)</option>
+              <option>Sekbid 7 (Kesehatan)</option>
+              <option>Sekbid 8 (Sastra)</option>
+              <option>Sekbid 9 (Teknologi)</option>
+              <option>Sekbid 10 (Bahasa Asing)</option>
+              <option>Anggota Inti</option>
+            </select>
+          </div>
+          <div class="mb-4"><label class="text-xs uppercase text-gray-400 font-bold mb-2">Email</label><input id="regEmail" type="email" class="w-full p-3 rounded-xl input-field"></div>
+          <div class="mb-6"><label class="text-xs uppercase text-gray-400 font-bold mb-2">Password</label><input id="regPass" type="password" class="w-full p-3 rounded-xl input-field"></div>
+          <button onclick="handleRegister()" class="btn-primary w-full py-3 rounded-xl font-bold text-white shadow-lg shadow-emerald-500/30">Daftar Sekarang</button>
+        `;
+        switchBtn.innerHTML = 'Sudah punya akun? <span class="text-emerald-400 font-semibold">Login disini</span>';
+      } else {
+        // Reset to Login
+        loginForm.innerHTML = `
+          <div class="mb-4">
+            <label class="block text-xs uppercase text-gray-400 font-bold mb-2">Email</label>
+            <div class="relative">
+              <i class="fas fa-envelope absolute left-4 top-4 text-gray-500"></i>
+              <input id="loginEmail" type="email" placeholder="contoh: admin@osis.sch.id" class="w-full pl-10 pr-4 py-3 rounded-xl input-field">
+            </div>
+          </div>
+          <div class="mb-6">
+            <label class="block text-xs uppercase text-gray-400 font-bold mb-2">Password</label>
+            <div class="relative">
+              <i class="fas fa-lock absolute left-4 top-4 text-gray-500"></i>
+              <input id="loginPassword" type="password" placeholder="••••••••" class="w-full pl-10 pr-4 py-3 rounded-xl input-field">
+            </div>
+          </div>
+          <button onclick="handleLogin()" class="btn-primary w-full py-3 rounded-xl font-bold text-white shadow-lg shadow-emerald-500/30">Masuk Dashboard</button>
+        `;
+        switchBtn.innerHTML = 'Belum punya akun? <span class="text-emerald-400 font-semibold">Daftar Anggota Baru</span>';
+      }
+    }
+
+    function handleRegister() {
+      const nama = document.getElementById('regName').value;
+      const kelas = document.getElementById('regClass').value;
+      const role = document.getElementById('regRole').value;
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPass').value;
+
+    if(!nama || !kelas || !email || !password) {
+        showToast('Mohon lengkapi semua data', 'error');
+        return;
+      }
+
+      if(appData.members.find(m => m.email === email)) {
+        showToast('Email sudah terdaftar', 'error');
+        return;
+      }
+
+      const newMember = {
+        id: Date.now(),
+        nama, kelas, divisi: role, email, password,
+        status: 'active',
+        joined: new Date().toISOString()
+      };
+
+      appData.members.push(newMember);
+      saveData();
+      
+      showToast('Registrasi Berhasil! Silahkan Login.');
+      toggleAuthMode(); // Switch back to login
+    }
+
+    // --- 5. UI RENDERING ---
+
+    function showMainApp() {
+      document.getElementById('authPage').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      
+      // Set User Info
+      document.getElementById('userNameDisplay').innerText = currentUser.name || currentUser.nama;
+      document.getElementById('userEmailDisplay').innerText = currentUser.email;
+      document.getElementById('userRoleDisplay').innerText = currentUser.isAdmin ? 'Administrator' : currentUser.divisi;
+
+      // Role Based Access Control (RBAC) - Hide Admin elements
+      const adminElements = document.querySelectorAll('.admin-only');
+      adminElements.forEach(el => {
+        if(currentUser.isAdmin) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      updateStats();
+      renderMembers();
+      renderEvents();
+      renderRecentAttendance();
+    }
+
+    function updateStats() {
+      document.getElementById('statTotalMembers').innerText = appData.members.length;
+      
+      // Filter attendance for today
+      const today = new Date().toDateString();
+      const todayAttendance = appData.attendance.filter(a => new Date(a.timestamp).toDateString() === today);
+      document.getElementById('statAttendance').innerText = todayAttendance.length;
+      
+      document.getElementById('statEvents').innerText = appData.events.length;
+
+      // Update Chart Data
+      if(chartInstance) {
+        // Simulate weekly data based on total attendance distribution
+        const dataPoints = [0,0,0,0,0,0,0]; // Mon-Sun
+        appData.attendance.forEach(a => {
+          const day = new Date(a.timestamp).getDay(); // 0 is Sun
+          if(day !== 0) dataPoints[day-1]++;
+        });
+        chartInstance.data.datasets[0].data = dataPoints;
+        chartInstance.update();
+      }
+    }
+
+    function initChart() {
+      const ctx = document.getElementById('attendanceChart').getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+          datasets: [{
+            label: 'Kehadiran',
+            data: [0, 0, 0, 0, 0, 0, 0],
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#059669'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#94a3b8' } },
+            x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+          }
+        }
+      });
+    }
+
+    // --- 6. ATTENDANCE & QR ---
+
+    function startScanner() {
+      if(html5QrcodeScanner) return; // Already running
+      
+      html5QrcodeScanner = new Html5Qrcode("reader");
+      const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+      
+      html5QrcodeScanner.start({ facingMode: "environment" }, config, onScanSuccess)
+      .catch(err => {
+        console.error("Error starting scanner", err);
+        showToast("Gagal mengakses kamera", "error");
+      });
+    }
+
+    function stopScanner() {
+      if (html5QrcodeScanner) {
+        html5QrcodeScanner.stop().then(() => {
+          html5QrcodeScanner.clear();
+          html5QrcodeScanner = null;
+        }).catch(err => console.log(err));
+      }
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+      // Stop scanning after success
+      stopScanner();
+      
+      // Find member by ID (encoded in QR usually)
+      // For demo: assuming QR content is Email
+      const member = appData.members.find(m => m.email === decodedText);
+      
+      if(member) {
+        document.getElementById('absenName').value = member.nama;
+        document.getElementById('absenClass').value = member.kelas;
+        showToast(`QR Code terdeteksi: ${member.nama}`);
+      } else {
+        showToast('QR Code tidak dikenali / Member tidak terdaftar', 'error');
+      }
+    }
+
+    function submitAttendance() {
+      const type = document.getElementById('absenType').value;
+      const method = document.getElementById('absenMethod').value;
+      const nama = document.getElementById('absenName').value;
+      const kelas = document.getElementById('absenClass').value;
+
+      if(!nama || !kelas) {
+        showToast('Data wajib diisi (Scan QR atau isi manual)', 'error');
+        return;
+      }
+
+      const record = {
+        id: Date.now(),
+        nama, kelas, type, method, timestamp: new Date().toISOString()
+      };
+
+      appData.attendance.push(record);
+      saveData();
+      
+      showToast('Absensi Berhasil dicatat!');
+      
+      // Clear form
+      document.getElementById('absenName').value = '';
+      document.getElementById('absenClass').value = '';
+      
+      renderRecentAttendance();
+    }
+
+    function renderRecentAttendance() {
+      const list = document.getElementById('recentAttendanceList');
+      const sorted = [...appData.attendance].sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 10);
+      
+      if(sorted.length === 0) {
+        list.innerHTML = '<div class="text-center text-gray-500 py-10">Belum ada data absensi</div>';
+        return;
+      }
+
+      list.innerHTML = sorted.map(item => {
+        const time = new Date(item.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        return `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+              ${item.nama.charAt(0)}
+            </div>
+            <div>
+              <p class="font-semibold text-sm">${item.nama}</p>
+              <p class="text-xs text-gray-400">${item.kelas} • ${item.type}</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs font-mono text-emerald-400">${time}</p>
+            <p class="text-[10px] text-gray-500 uppercase">${item.method}</p>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // --- 7. EVENTS SYSTEM ---
+
+    function saveEvent() {
+      const name = document.getElementById('evtName').value;
+      const date = document.getElementById('evtDate').value;
+      const loc = document.getElementById('evtLoc').value;
+      const desc = document.getElementById('evtDesc').value;
+
+      if(!name || !date) {
+        showToast('Nama dan Tanggal wajib diisi', 'error');
+        return;
+      }
+
+      appData.events.push({
+        id: Date.now(),
+        name, date, loc, desc,
+        participants: []
+      });
+
+      saveData();
+      closeModal('addEventModal');
+      renderEvents();
+      showToast('Event berhasil dibuat');
+      
+      // Clear inputs
+      document.getElementById('evtName').value = '';
+      document.getElementById('evtLoc').value = '';
+      document.getElementById('evtDesc').value = '';
+    }
+
+    function renderEvents() {
+      const container = document.getElementById('eventsList');
+      if(appData.events.length === 0) {
+        container.innerHTML = '<p class="text-gray-500 col-span-3 text-center">Tidak ada event yang dijadwalkan.</p>';
+        return;
+      }
+
+      container.innerHTML = appData.events.map(evt => `
+        <div class="glass-card rounded-2xl p-6 relative overflow-hidden">
+          <div class="absolute top-0 right-0 p-4">
+            <span class="bg-purple-500/20 text-purple-300 text-xs px-2 py-1 rounded border border-purple-500/30">Upcoming</span>
+          </div>
+          <h3 class="text-xl font-bold text-emerald-400 mb-1">${evt.name}</h3>
+          <div class="text-sm text-gray-400 space-y-1 mb-6">
+            <p><i class="far fa-calendar mr-2"></i> ${evt.date}</p>
+            <p><i class="fas fa-map-marker-alt mr-2"></i> ${evt.loc || 'TBD'}</p>
+          </div>
+          <p class="text-sm text-gray-300 mb-6 line-clamp-2">${evt.desc}</p>
+          
+          <div class="flex gap-2">
+            <button onclick="registerEventReminder(${evt.id})" class="flex-1 bg-green-600 hover:bg-green-500 text-white py-2 rounded-lg text-sm font-medium transition">
+              <i class="fab fa-whatsapp mr-1"></i> Ingatkan Saya
+            </button>
+            <button onclick="deleteEvent(${evt.id})" class="admin-only px-3 py-2 bg-red-500/10 text-red-400 rounded-lg hover:bg-red-500 hover:text-white transition">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+          </div>
+      `).join('');
+
+      // Re-apply RBAC
+      const adminElements = document.querySelectorAll('.admin-only');
+      adminElements.forEach(el => {
+        if(!currentUser.isAdmin) el.classList.add('hidden');
+      });
+    }
+
+    function deleteEvent(id) {
+      if(!confirm('Hapus event ini?')) return;
+      appData.events = appData.events.filter(e => e.id !== id);
+      saveData();
+      renderEvents();
+      showToast('Event dihapus');
+    }
+
+    function registerEventReminder(id) {
+      const evt = appData.events.find(e => e.id === id);
+      if(!evt) return;
+
+      const text = `Halo, saya ${currentUser.nama || currentUser.name} ingin mendaftar/ingatkan untuk event *${evt.name}* pada tanggal ${evt.date}. Terima kasih.`;
+      const encodedText = encodeURIComponent(text);
+      window.open(`https://wa.me/?text=${encodedText}`, '_blank');
+    }
+
+    // --- 8. MEMBER MANAGEMENT ---
+
+    function renderMembers(filter = 'all') {
+      const tbody = document.getElementById('membersTableBody');
+      let data = appData.members;
+      
+      if(filter === 'active') {
+        data = data.filter(m => m.status === 'active');
+      }
+
+      tbody.innerHTML = data.map(m => `
+        <tr class="border-b border-gray-800 hover:bg-white/5 transition">
+          <td class="p-4 font-medium">${m.nama}</td>
+          <td class="p-4 text-gray-400">${m.kelas}</td>
+          <td class="p-4 text-sm"><span class="px-2 py-1 bg-gray-700 rounded text-xs">${m.divisi}</span></td>
+          <td class="p-4">
+            <span class="${m.status === 'active' ? 'text-emerald-400' : 'text-red-400'} text-xs font-bold uppercase flex items-center gap-1">
+              <div class="w-2 h-2 rounded-full ${m.status === 'active' ? 'bg-emerald-400' : 'bg-red-400'}"></div> 
+              ${m.status}
+            </span>
+          </td>
+          <td class="p-4 text-right admin-only">
+            <button onclick="showQRMember(${m.id})" class="text-blue-400 hover:text-white mx-1" title="Lihat QR"><i class="fas fa-qrcode"></i></button>
+            <button onclick="toggleBlockMember(${m.id})" class="text-red-400 hover:text-white mx-1" title="Block/Unblock"><i class="fas fa-ban"></i></button>
+            <button onclick="deleteMember(${m.id})" class="text-gray-500 hover:text-white mx-1" title="Hapus"><i class="fas fa-trash"></i></button>
+          </td>
+          </tr>
+      `).join('');
+      
+      // Re-apply RBAC
+      const adminElements = document.querySelectorAll('.admin-only');
+      adminElements.forEach(el => {
+        if(!currentUser.isAdmin) el.classList.add('hidden');
+      });
+    }
+
+    function filterMembers(type) {
+      renderMembers(type);
+    }
+
+    function deleteMember(id) {
+      if(!confirm('Hapus anggota ini permanen?')) return;
+      appData.members = appData.members.filter(m => m.id !== id);
+      saveData();
+      renderMembers();
+      showToast('Anggota dihapus');
+    }
+
+    function toggleBlockMember(id) {
+      const member = appData.members.find(m => m.id === id);
+      if(member) {
+        member.status = member.status === 'active' ? 'blocked' : 'active';
+        saveData();
+        renderMembers();
+        showToast(`Status ${member.nama} diubah`);
+      }
+    }
+
+    function showQRMember(id) {
+      const member = appData.members.find(m => m.id === id);
+      if(!member) return;
+
+      const container = document.getElementById('qrCodeDisplay');
+      container.innerHTML = "";
+      
+      // Generate QR (Content is member email for unique ID)
+      new QRCode(container, {
+        text: member.email,
+        width: 150,
+        height: 150,
+        colorDark : "#000000",
+        colorLight : "#ffffff",
+        correctLevel : QRCode.CorrectLevel.H
+      });
+
+      document.getElementById('qrNameDisplay').innerText = member.nama;
+      document.getElementById('qrRoleDisplay').innerText = member.divisi + " | " + member.kelas;
+      
+      openModal('qrModal');
+    }
+
+    // --- 9. EXPORT PDF & UTILS ---
+
+    function printReport() {
+      // Open print dialog (browsers save as PDF natively)
+      window.print();
+    }
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      document.body.classList.add('modal-active');
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      document.body.classList.remove('modal-active');
+    }
+
+    // Close modal on click outside
+    window.onclick = function(event) {
+      if (event.target.classList.contains('modal-overlay')) {
+        event.target.parentElement.classList.add('opacity-0', 'pointer-events-none');
+        document.body.classList.remove('modal-active');
+      }
+    }
+  </script>
+</body>
+</html>
